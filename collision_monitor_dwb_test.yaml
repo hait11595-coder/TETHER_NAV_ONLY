@@ -1,0 +1,49 @@
+# DWB TEST ONLY. This is a supplemental protection layer, not a safety-rated E-stop.
+# The node MUST run after twist_mux (so both nav and teleop commands pass through it).
+collision_monitor:
+  ros__parameters:
+    use_sim_time: false
+    base_frame_id: base_link
+    odom_frame_id: odom
+    transform_tolerance: 0.3
+    base_shift_correction: true
+
+    # Important on Jazzy: TwistStamped is required for this robot's entire cmd_vel path.
+    enable_stamped_cmd_vel: true
+
+    # twist_mux -> collision_monitor -> diff_drive_controller
+    cmd_vel_in_topic: /safety/cmd_vel_in
+    cmd_vel_out_topic: /diff_drive_controller/cmd_vel
+    state_topic: /safety/collision_monitor_state
+
+    # About 8 Hz /scan; ~4 missed scans leads to stop. Tune with measured scan jitter.
+    source_timeout: 0.50
+    stop_pub_timeout: 1.0
+
+    # In-place turning/rear/side protection. Current costmap robot_radius = 0.20 m.
+    # These are TEST values for a clear indoor area; review footprint / lidar height.
+    polygons: [StopCircle, SlowFront]
+    StopCircle:
+      type: circle
+      radius: 0.38
+      action_type: stop
+      min_points: 3
+      enabled: true
+      visualize: true
+      polygon_pub_topic: /safety/stop_circle
+    SlowFront:
+      type: polygon
+      points: '[[0.85, 0.34], [0.85, -0.34], [-0.10, -0.34], [-0.10, 0.34]]'
+      action_type: slowdown
+      min_points: 3
+      slowdown_ratio: 0.45
+      enabled: true
+      visualize: true
+      polygon_pub_topic: /safety/slow_front
+
+    observation_sources: [scan]
+    scan:
+      type: scan
+      topic: /scan
+      source_timeout: 0.50
+      enabled: true

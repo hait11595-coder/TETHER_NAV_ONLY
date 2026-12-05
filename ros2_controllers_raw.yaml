@@ -1,0 +1,54 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 30
+    thread_priority: 50
+    lock_memory: false
+    overruns:
+      manage: true
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+    diff_drive_controller:
+      type: diff_drive_controller/DiffDriveController
+    imu_sensor_broadcaster:
+      type: imu_sensor_broadcaster/IMUSensorBroadcaster
+
+diff_drive_controller:
+  ros__parameters:
+    left_wheel_names: ["left_wheel_joint"]
+    right_wheel_names: ["right_wheel_joint"]
+    wheel_separation: 0.194
+    wheel_radius: 0.0325
+    wheel_separation_multiplier: 1.0
+    left_wheel_radius_multiplier: 1.0
+    right_wheel_radius_multiplier: 1.0
+
+    # Encoder feedback is authoritative. Do not copy Minibot's open_loop odometry.
+    open_loop: false
+    position_feedback: true
+    enable_odom_tf: true
+    odom_frame_id: odom
+    base_frame_id: base_link
+    publish_rate: 20.0
+    velocity_rolling_window_size: 5
+    cmd_vel_timeout: 0.35
+    publish_limited_velocity: true
+
+    pose_covariance_diagonal: [0.02, 0.02, 1000000.0, 1000000.0, 1000000.0, 0.05]
+    twist_covariance_diagonal: [0.02, 0.01, 1000000.0, 1000000.0, 1000000.0, 0.05]
+
+    linear.x.max_velocity: 0.40
+    linear.x.min_velocity: -0.40
+    linear.x.max_acceleration: 0.30
+    linear.x.max_deceleration: -0.30
+    angular.z.max_velocity: 1.20
+    angular.z.min_velocity: -1.20
+    angular.z.max_acceleration: 1.20
+    angular.z.max_deceleration: -1.20
+
+imu_sensor_broadcaster:
+  ros__parameters:
+    sensor_name: imu_sensor
+    frame_id: base_link
+    static_covariance_orientation: [1000000.0, 0.0, 0.0, 0.0, 1000000.0, 0.0, 0.0, 0.0, 1000000.0]
+    static_covariance_angular_velocity: [1000000.0, 0.0, 0.0, 0.0, 1000000.0, 0.0, 0.0, 0.0, 0.0004]
+    static_covariance_linear_acceleration: [1000000.0, 0.0, 0.0, 0.0, 1000000.0, 0.0, 0.0, 0.0, 1000000.0]

@@ -1,0 +1,52 @@
+# SAFE TRIAL V0.3. Model based on original 0.20m Nav2 footprint radius.
+# Do not shrink STOP to body's .122m visual radius: it would be nearly at the shell.
+# The .23m circle stops on walls narrower than ~.46m, intentionally.
+# Front STOP end = .46m from base_link, calibrated only after physical braking tests.
+collision_monitor:
+  ros__parameters:
+    use_sim_time: false
+    base_frame_id: base_link
+    odom_frame_id: odom
+    transform_tolerance: 0.3
+    base_shift_correction: true
+    enable_stamped_cmd_vel: true
+    cmd_vel_in_topic: /safety/cmd_vel_in
+    cmd_vel_out_topic: /diff_drive_controller/cmd_vel
+    state_topic: /safety/collision_monitor_state
+    source_timeout: 0.5
+    stop_pub_timeout: 1.0
+    polygons:
+    - StopFront
+    - SlowFront
+    SlowFront:
+      type: polygon
+      points: '[[0.00, 0.12], [0.35, 0.28], [0.35, -0.28], [0.00, -0.12]]'
+      action_type: slowdown
+      min_points: 2
+      slowdown_ratio: 0.80
+      enabled: true
+      visualize: true
+      polygon_pub_topic: /safety/slow_front
+    observation_sources:
+    - scan
+    scan:
+      type: scan
+      topic: /scan
+      source_timeout: 0.5
+      enabled: true
+    StopBody:
+      type: circle
+      radius: 0.18
+      action_type: stop
+      min_points: 2
+      enabled: true
+      visualize: true
+      polygon_pub_topic: /safety/stop_body
+    StopFront:
+      type: polygon
+      points: '[[0.00, 0.12], [0.20, 0.18], [0.20, -0.18], [0.00, -0.12]]'
+      action_type: stop
+      min_points: 2
+      enabled: true
+      visualize: true
+      polygon_pub_topic: /safety/stop_front

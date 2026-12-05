@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+<!--
+  NavigateToPose only. Conservative waiting without autonomous spin/back-up.
+  Dynamic obstacle: Costmap scan clears; Smac replans at 1 Hz; DWB steers.
+  Replan / FollowPath failure: only retry for Nav2 recoverable error codes;
+  Wait 5 s per recovery, at most 360 recoveries per goal.
+  This is not an indefinite hold and NOT a safety-rated controller.
+  Cancel action / disable robot manually for genuine faults.
+-->
+<root BTCPP_format="4" main_tree_to_execute="MainTree">
+  <BehaviorTree ID="MainTree">
+    <RecoveryNode number_of_retries="360" name="WaitAndRetryGoal">
+      <PipelineSequence name="NavigateWithReplanning">
+        <RateController hz="1.0">
+          <ComputePathToPose goal="{goal}" path="{path}" planner_id="GridBased"
+                             error_code_id="{compute_path_error_code}"/>
+        </RateController>
+        <FollowPath path="{path}" controller_id="FollowPath"
+                    goal_checker_id="goal_checker"
+                    error_code_id="{follow_path_error_code}"/>
+      </PipelineSequence>
+      <ReactiveFallback name="RecoverOnlyIfTemporaryBlockage">
+        <GoalUpdated/>
+        <Sequence name="WaitBeforeRetry">
+          <Fallback>
+            <WouldAControllerRecoveryHelp error_code="{follow_path_error_code}"/>
+            <WouldAPlannerRecoveryHelp error_code="{compute_path_error_code}"/>
+          </Fallback>
+          <Wait wait_duration="5.0"/>
+        </Sequence>
+      </ReactiveFallback>
+    </RecoveryNode>
+  </BehaviorTree>
+</root>
